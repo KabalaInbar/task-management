@@ -1,0 +1,105 @@
+<div class="container" dir="rtl">
+  <h1 class="text-center mb-4">מערכת לניהול משימות</h1>
+
+  <!-- הודעות -->
+  <div *ngIf="errorMessage" class="alert alert-danger">
+    שגיאה: {{ errorMessage }}
+  </div>
+  <div *ngIf="successMessage" class="alert alert-success">
+    {{ successMessage }}
+  </div>
+
+  <!-- טופס -->
+  <div class="card mb-3">
+    <div class="card-body">
+      <h5>{{ editingTaskId ? 'עריכת משימה' : 'הוספת משימה' }}</h5>
+      
+      <form [formGroup]="taskForm" (ngSubmit)="onSubmit()">
+        <div class="mb-3">
+          <label>כותרת משימה</label>
+          <input type="text" class="form-control" formControlName="title">
+          <small class="text-danger" *ngIf="taskForm.get('title')?.invalid && taskForm.get('title')?.touched">
+            כותרת הוא שדה חובה
+          </small>
+        </div>
+
+        <div class="mb-3">
+          <label>תיאור</label>
+          <textarea class="form-control" formControlName="description" rows="2"></textarea>
+        </div>
+
+        <div class="mb-3">
+          <label>עדיפות</label>
+          <select class="form-control" formControlName="priority">
+            <option value="נמוכה">נמוכה</option>
+            <option value="בינונית">בינונית</option>
+            <option value="גבוהה">גבוהה</option>
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label>תאריך יעד</label>
+          <input type="date" class="form-control" formControlName="dueDate">
+        </div>
+
+        <div class="mb-3">
+          <label>סטטוס</label>
+          <select class="form-control" formControlName="status">
+            <option value="ממתינה">ממתינה</option>
+            <option value="בתהליך">בתהליך</option>
+            <option value="הושלמה">הושלמה</option>
+          </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary" [disabled]="taskForm.invalid || submitting">
+          {{ editingTaskId ? 'עדכן' : 'הוסף' }}
+        </button>
+        <button *ngIf="editingTaskId" type="button" class="btn btn-secondary" (click)="cancelEdit()">
+          ביטול
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- רשימת משימות -->
+  <div class="card">
+    <div class="card-body">
+      <h5>רשימת משימות ({{ tasks.length }})</h5>
+      
+      <p *ngIf="loading">טוען...</p>
+      <p *ngIf="!loading && tasks.length === 0">אין משימות</p>
+
+      <table class="table table-bordered" *ngIf="!loading && tasks.length > 0">
+        <thead>
+          <tr>
+            <th>מספר</th>
+            <th>כותרת</th>
+            <th>תיאור</th>
+            <th>עדיפות</th>
+            <th>תאריך יעד</th>
+            <th>סטטוס</th>
+            <th>פעולה</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let task of tasks; let i = index">
+            <td>{{ i + 1 }}</td>
+            <td>{{ task.title }}</td>
+            <td>{{ task.description }}</td>
+            <td>{{ task.priority }}</td>
+            <td>{{ task.dueDate | date:'yyyy-MM-dd' }}</td>
+            <td>{{ task.status }}</td>
+            <td>
+              <button class="btn btn-sm btn-primary me-1" (click)="editTask(task)">
+                <span class="material-icons" style="font-size: 18px;">edit</span>
+              </button>
+              <button class="btn btn-sm btn-danger" (click)="deleteTask(task.id)">
+                <span class="material-icons" style="font-size: 18px;">delete</span>
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
